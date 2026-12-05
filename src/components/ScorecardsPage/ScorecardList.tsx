@@ -4,27 +4,28 @@ import {
   Card,
   CardActions,
   CardContent,
-  CardMedia,
+  Typography,
+  TextField,
 } from '@material-ui/core';
 import { useAsync } from 'react-use';
 import {
   Button,
   Content,
-  ContentHeader,
   ItemCardGrid,
   ItemCardHeader,
-  MarkdownContent,
   EmptyState,
   Progress,
   WarningPanel,
 } from '@backstage/core-components';
 import { useRouteRef } from '@backstage/core-plugin-api';
 import { scorecardRouteRef } from '../../routes';
-import { ScorecardDetailsPage } from '../ScorecardDetailsPage';
 import { scorecardsApiRef } from '../../api';
+import type { ScorecardSummary } from '../../api';
 import { useApi } from '@backstage/core-plugin-api';
+import { useState } from 'react';
 
 export const ScorecardList = () => {
+  const [search, setSearch] = useState('');
   const scorecardRef = useRouteRef(scorecardRouteRef);
   const scorecardsApi = useApi(scorecardsApiRef);
   const {
@@ -32,7 +33,7 @@ export const ScorecardList = () => {
     loading,
     error,
   } = useAsync(async () => {
-      return await scorecardsApi.getScorecards();
+      return scorecardsApi.getScorecards();
   }, []);
 
   if (loading) {
@@ -57,18 +58,30 @@ export const ScorecardList = () => {
     );
   }
 
+  const filteredScorecards = scorecards.data.filter((scorecard: ScorecardSummary) =>
+    `${scorecard.name} ${scorecard.id}`.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+
   return (
     <Content>
       <Grid container direction="column">
+        <Grid item>
+          <TextField
+            label="Search scorecards"
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            fullWidth
+            margin="normal"
+            inputProps={{ 'aria-label': 'Search scorecards' }}
+          />
+        </Grid>
         <Grid item lg={12}>
           <ItemCardGrid>
-          {scorecards.data.map(scorecard => (
+          {filteredScorecards.map((scorecard: ScorecardSummary) => (
             <Card key={scorecard.id}>
-              <CardMedia>
-                <ItemCardHeader title={`Scorecard #${scorecard.id}`} />
-              </CardMedia>
+              <ItemCardHeader title={scorecard.name || `Scorecard #${scorecard.id}`} />
               <CardContent>
-                  <MarkdownContent content={scorecard.name} />
+                <Typography color="textSecondary">Scorecard #{scorecard.id}</Typography>
               </CardContent>
               <CardActions>
                 <Button to={scorecardRef({ id: `${scorecard.id}` })} color="primary">
@@ -77,6 +90,9 @@ export const ScorecardList = () => {
               </CardActions>
             </Card>
           ))}
+          {!filteredScorecards.length && (
+            <Typography color="textSecondary">No scorecards match “{search}”.</Typography>
+          )}
           </ItemCardGrid>
         </Grid>
       </Grid>

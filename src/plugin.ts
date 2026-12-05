@@ -2,7 +2,8 @@ import {
   createPlugin,
   createRoutableExtension,
   createApiFactory,
-  configApiRef,
+  discoveryApiRef,
+  fetchApiRef,
 } from '@backstage/core-plugin-api';
 
 import { rootRouteRef, scorecardRouteRef } from './routes';
@@ -18,11 +19,13 @@ export const scorecardsPlugin = createPlugin({
     createApiFactory({
       api: scorecardsApiRef,
       deps: {
-        configApi: configApiRef,
+        discoveryApi: discoveryApiRef,
+        fetchApi: fetchApiRef,
       },
-      factory: ({ configApi }) => {
+      factory: ({ discoveryApi, fetchApi }) => {
         return new ScorecardsApi({
-          configApi,
+          discoveryApi,
+          fetchApi,
         });
       },
     }),

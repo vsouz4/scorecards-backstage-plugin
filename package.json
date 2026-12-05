@@ -5,9 +5,10 @@
   "types": "dist/index.d.ts",
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "build": "backstage-cli package build",
+    "build": "npx tsc && backstage-cli package build",
     "start": "backstage-cli package start",
-    "generate:types": "npx tsc"
+    "generate:types": "npx tsc",
+    "test": "backstage-cli package test --watchAll=false --coverage"
   },
   "publishConfig": {
     "access": "public",
@@ -18,21 +19,36 @@
     "role": "frontend-plugin"
   },
   "devDependencies": {
-    "@backstage/cli": "^0.25.2",
+    "@backstage/cli": "^0.36.8",
+    "@backstage/cli-defaults": "^0.1.8",
+    "@backstage/dev-utils": "^1.2.0",
+    "@backstage/plugin-catalog-react": "^4.0.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/jest": "^30.0.0",
+    "@types/react": "^18.3.28",
+    "@types/react-dom": "^18.3.7",
+    "jest": "^30.2.0",
+    "jest-environment-jsdom": "^30.2.0",
+    "jsdom": "^27.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "^6.30.2",
     "typescript": "^5.3.3"
   },
   "dependencies": {
-    "@backstage/core-components": "^0.13.10",
-    "@backstage/core-plugin-api": "^1.9.0",
-    "@backstage/theme": "^0.5.0",
+    "@backstage/core-components": "^0.18.16",
+    "@backstage/core-plugin-api": "^1.13.0",
+    "@backstage/theme": "0.7.4",
     "@material-ui/core": "^4.9.13",
     "@material-ui/icons": "^4.9.1",
     "@material-ui/lab": "^4.0.0-alpha.61",
-    "react-use": "^17.2.4",
-    "react": "^17.0.2"
+    "react-use": "^17.6.1"
   },
   "peerDependencies": {
-    "react": "^16.13.1 || ^17.0.0 || ^18.0.0"
+    "@backstage/plugin-catalog-react": "^4.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.30.2"
   },
   "sideEffects": false,
   "files": [
